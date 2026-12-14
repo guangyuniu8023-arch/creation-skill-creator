@@ -1,5 +1,7 @@
 # Creation Skill Creator（面向特效师与创作者的 Skill 制作器）
 
+![Creation Skill Creator 总览封面](assets/readme/hero-banner.png)
+
 > **哪怕你从没写过代码或 Skill，也能在 Claude Code / Codex / Cursor / Antigravity 里自由发挥创意——把你的特效样片、手绘风格、排版模板、滤镜算法或 3D 动效打磨成高质量、且能直接导入端内 AI Agent 正常加载消费的标准 Skill。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -69,11 +71,7 @@ https://github.com/guangyuniu8023-arch/creation-skill-creator
 
 装好以后，你完全不需要懂 JSON、沙箱或工程架构，按下面 5 步自然对话就行（其中 **AI 自动包办工程、预检与打包**）：
 
-```text
-① 你发样片/素材/想法 ──▶ ② AI 拆解特效基因并选路线 ──▶ ③ 先出测试样张，你提修改意见
-                                                                      │
-⑤ AI 跑 7 项准入预检 & 一键打包 .zip ◀── ④ 效果满意，AI 自动固化目录与离线资产 ◀┘
-```
+![特效师与 AI Agent 五步协作流程](assets/readme/workflow-5steps.png)
 
 1. **发参考与提要求（你来做）**：把你做的样片图/视频、贴纸或字体素材发给 AI，用自然语言说清“想让普通用户上传什么、得到什么效果、绝对不能变形的地方”。
 2. **对齐视觉与保真底线（AI 引导）**：AI 会先帮你总结特效风格、适用/禁忌景别（如大头照怎么处理、全身照怎么处理），并自动选择最稳的技术路线（纯代码 / 代码视频 / 抠图混合 / 原生模型）。
@@ -85,7 +83,9 @@ https://github.com/guangyuniu8023-arch/creation-skill-creator
 
 ## 四、5 个完整实战案例（附直接可复制的话术）
 
-下面 5 个案例覆盖了特效师最常见的 5 类真实创作场景——**不局限于生图/生视频模型**。你可以直接复制对应的话术模板，替换成你自己的样片和想法发给 AI Agent。
+下面 5 个案例覆盖了特效师最常见的 5 类真实创作场景——**不局限于生图/生视频模型**。你可以先看整体效果与技术路线对照，再直接复制对应的话术模板，替换成你自己的样片和想法发给 AI Agent：
+
+![5 大实战案例视觉总览](assets/readme/cases-showcase.png)
 
 ---
 
@@ -200,6 +200,8 @@ https://github.com/guangyuniu8023-arch/creation-skill-creator
 
 导入端内前，平台会对 Skill 包做安装前静态准入校验。`creation-skill-creator` 已把全部 7 条红线做成自动预检，供你提前避坑：
 
+![端内 7 项准入红线与本地自动预检](assets/readme/admission-7gates.png)
+
 | 准入编号 | ❌ 会导致拦截或端内跑不通的做法 | ✅ 正确做法 |
 | :--- | :--- | :--- |
 | **R1 外部接口** | 主流程必须调外部商业 API/第三方服务，没有替代方案 | 主流程只用平台已有能力或包内本地代码；外部增强设为可跳过的可选分支 |
@@ -290,6 +292,8 @@ creation-skill-creator/
 ├── .gitignore
 ├── agents/
 │   └── openai.yaml                       # 跨 Agent UI 元数据与默认触发提示
+├── assets/
+│   └── readme/                           # README 视觉图解与案例效果总览图（PNG）
 ├── references/
 │   ├── inapp-admission-rules.md          # 端内 7 项准入红线与合规改法
 │   ├── archetypes-and-patterns.md        # 6 类创作范式蓝图（支持自由组合）
