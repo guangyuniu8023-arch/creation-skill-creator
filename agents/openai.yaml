@@ -1,0 +1,8 @@
+interface:
+  display_name: "AI 创作 Skill 制作器 · Creation Skill Creator"
+  short_description: "制作符合端内 7 项准入规范、不局限于生图/生视频模型的全品类高质量创作 Skill（支持端内与跨 Agent 双模）"
+  brand_color: "#2F5D8A"
+  default_prompt: "使用 $creation-skill-creator 帮我把一个创意、样片或代码渲染想法做成高质量 Skill，默认对齐端内准入规范与沙箱环境（也支持纯通用跨 Agent 模式），并完成脚手架初始化、7 项预检与清洁打包。"
+
+policy:
+  allow_implicit_invocation: true
