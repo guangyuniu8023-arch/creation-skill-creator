@@ -14,14 +14,13 @@ python3 '<creation-skill-creator>/scripts/validate_skill.py' '<目标Skill目录
 
 确认退出码为 `0`（`errors == 0`），并逐项核对：
 - [ ] **准入 1（无强制外部 API）**：主流程不依赖平台外第三方接口；可选增强具备可跳过的独立主流程。
-- [ ] **准入 2（无强制额外下载）**：无运行时 `pip/npm/brew/curl/wget` 下载依赖或模型要求；Python 依赖落在沙箱白名单内（或用 `try/except` 降级）。
+- [ ] **准入 2（无强制额外下载）**：无运行时 `pip/npm/brew/curl/wget` 下载依赖或模型要求；Python 依赖落在沙箱确定环境（标准库 + `Pillow` + `NumPy`）内，可选库用 `try/except` 降级。
 - [ ] **准入 3（无强制第三方登录）**：无外部平台账号登录、Cookie 或 OAuth 授权前提。
 - [ ] **准入 4（无强制外部网站与 CDN）**：`scripts/` 与 `assets/` 无 Google Fonts / jsDelivr / unpkg / 远端脚本外链，无必选网页抓取。
-- [ ] **准入 5（独立图片或视频主交付）**：`inapp` 模式下，`SKILL.md` 明确写清了至少一条独立完整的图片或视频最终产物交付流程（不因附带可选交互 HTML 而冲淡主交付声明）。
+- [ ] **准入 5（仅图片/视频交付 + 端内零现场写代码）**：`inapp` 模式下只交付独立图片或视频作品，**不包含交互 HTML/网页/小游戏交付**，也不引导端内 Agent 现场写代码、改脚本或写临时文件。
 - [ ] **准入 6（可安装真 Skill）**：有效 `SKILL.md` + 合法 YAML frontmatter（`name` / `description`）+ 清晰可执行步骤，无 `NotImplementedError` / `TODO_FILL` 占位符。
-- [ ] **准入 7（必需文件齐全与路径合规）**：全部随包资源位于 `references/`、`assets/`、`scripts/`；`SKILL.md` 显式写全路径且 0 断链、0 孤儿文档、0 `../` 越界引用；明确区分了包内文件与运行时/用户文件。
+- [ ] **准入 7（必需文件齐全与路径合规）**：全部随包资源严格位于 `references/`、`assets/`、`scripts/`；`SKILL.md` 显式写全路径且 0 断链、0 孤儿文档、0 `../` 越界引用；明确区分包内文件与运行时/用户文件。
 - [ ] **安全与许可证**：无硬编码密钥、无个人绝对路径、无 `shell=True`、无 `.DS_Store`/`__pycache__`/`work/` 垃圾残留；含根 `LICENSE` 与内置字体许可文件。
-- [ ] **双模纯净性**：`general` 模式未泄露端内私有工具名；`inapp` 模式脚本类符合 `--out` / `--config-json` 与私下质检/发布分离契约。
 
 ---
 
@@ -31,19 +30,19 @@ python3 '<creation-skill-creator>/scripts/validate_skill.py' '<目标Skill目录
 | :--- | :--- | :--- |
 | **1. 近景特写 / 大头自拍** | 人脸或主体宽 >55%，头顶贴上沿 | 是否避开不适配的全身模板？五官与眼睛是否 100% 清晰未遮挡、零变形？ |
 | **2. 全身 / 标准构图** | 完整主体与四周留白 | 主打视觉样式是否舒展？前后遮挡/3D 穿插/阴影是否真实无双轮廓？ |
-| **3. 极端裁切 / 贴边 / 异形比例** | 四边贴满、远景极小主体、横图转竖屏 | 脚本类是否自动进入自适应排版并正常出片（绝不报错拒图）？无黑边裁头？ |
+| **3. 极端裁切 / 贴边 / 异形比例** | 四边贴满、远景极小主体、横图转竖屏 | 固定脚本是否自动触发自适应排版并正常出片（绝不报错拒图）？无黑边裁头？ |
 | **4. 杂乱背景 / 中灰碎纹理** | 树叶、街景、人群、高反差杂物 | 前景文字是否仍清晰可读（高对比色或半透衬底）？400px 缩略图下能否一眼分层？ |
 | **5. 多图批处理（3 张同批）** | 同批 3 张不同景别/姿势图 | 是否严格 1 对 1 交付 3 张独立成片？模板/主元素/短语是否互不撞款？未串脸？ |
-| **6. 中英混排与特殊字符** | 含中文、英文撇号 `'`、数字与常见标点 | Shell 单引号转义 `'\''` 是否正常？Unicode `cmap` 检查是否 0 缺字方框？ |
+| **6. 中英混排与特殊字符** | 含中文、英文撇号 `'`、数字与常见标点 | `--config-json` Shell 单引号转义 `'\''` 是否正常？Unicode `cmap` 检查是否 0 缺字方框？ |
 
 ---
 
 ## 三、按范式专项验收
 
-- **`code-to-image`**：检查视觉是否有设计感（而非程序表格感）；验证在干净环境运行 `scripts/selftest.py`（如有）通过。
+- **`code-to-image`**：端外实跑 `render.py` 检查视觉设计感（而非程序死板感）、零生图调用与 `scripts/selftest.py`（如有）通过。
 - **`code-to-video`**：
-  - 固定脚本路径：实跑 `render.py --out ... --config-json '...'` 检查退出码 `0`、合法单 JSON、`glyph_coverage == "ok"`、`external_network_urls == 0`、`visual_review == "not_performed"`；打开 `qa_keyframes.png` / `review-sheet.jpg` 逐帧检查；`ffprobe` 确认 H.264 `yuv420p` 与音轨正常。
-  - HyperFrames 路径：校验 `data-composition-id` / `window.__timelines`、跳转任意帧与顺序播放画面一致、零外部网络请求，并确认最终产出真实 MP4。
-- **`hybrid-media`**：核对原图人脸与成品人脸叠加零漂移；透明贴纸 PNG 实测 `RGBA` 且四角 `alpha == 0`、无绿/品红毛边；验证 `work/` 或 `/tmp/` 调试图未混入最终输出。
-- **`model-image` / `model-video`**：检查是否真正重构或贴合空间透视（而非贴纸/滤镜敷衍）、无错拼字/假水印/多指畸变、不将样片人物带入结果。
-- **`dual-media-html`**：分别实测① 独立图片或视频主流程能否脱离网页独立完成交付；② 可选交互 HTML 在 `file://`、320/390px 竖屏视口、触控操作下无报错、无横向溢出、零外网请求且包体合规（压缩 ≤10MB / 解压 ≤20MB）。
+  - 实跑唯一固定命令 `render.py --out ... --config-json '...'`，检查退出码 `0`、合法单 JSON、`glyph_coverage == "ok"`、`external_network_urls == 0`、`visual_review == "not_performed"`；
+  - 亲眼打开 `qa_keyframes.png` / `review-sheet.jpg` 逐帧核查首/中/尾与最大运动角度无黑边、无穿模、无缺字；
+  - 用 `ffprobe` 核实输出为 H.264 `yuv420p` MP4 且音轨/时长/帧率准确。
+- **`hybrid-media`**：核对原图人脸与成品人脸叠加零漂移；透明贴纸 PNG 实测 `RGBA` 且四角 `alpha == 0`、无色边；验证 `work/` 调试图未混入最终输出。
+- **`model-image` / `model-video`**：检查是否真正贴合空间透视或完成艺术重构、无错拼字/假水印/多指畸变、不将样片人物带入结果。

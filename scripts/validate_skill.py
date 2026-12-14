@@ -108,6 +108,17 @@ MEDIA_DELIVERABLE_RE = re.compile(
 
 HTML_ONLY_RISK_RE = re.compile(r"(?:\b(?:HTML|webpage|web\s+app|game|interactive\s+page)\b|网页|小游戏|交互页面|H5)", re.I)
 
+INTERACTIVE_HTML_DELIVER_PATTERNS = [
+    re.compile(r"(?:交付|发布|生成|制作|输出|提供).{0,18}(?:交互\s*HTML|交互式\s*HTML|可交互.{0,8}HTML|HTML\s*(?:页面|卡片|小工具|小游戏|体验页)|H5\s*(?:页面|小游戏|互动)|可点击.{0,8}网页)", re.I),
+    re.compile(r"(?:deliver|publish|output|build)\s+(?:an?\s+)?interactive\s+HTML", re.I),
+]
+
+LIVE_CODING_PATTERNS = [
+    re.compile(r"(?:现场|临时|自主|动态)(?:编写|撰写|写|修改).{0,14}(?:Python|HTML|JS|代码|脚本|index\.html)", re.I),
+    re.compile(r"(?:在沙箱|在工作区)(?:编写|创建|写一个|生成).{0,14}(?:index\.html|Python\s*脚本|临时脚本|网页代码)", re.I),
+    re.compile(r"\b(?:write\s+(?:a\s+)?(?:new|custom|temporary)\s+(?:python\s+)?script|edit\s+the\s+bundled\s+script)\b", re.I),
+]
+
 SECRET_PATTERNS = [
     ("OPENAI_STYLE_KEY", re.compile(r"\bsk-[A-Za-z0-9_-]{24,}\b")),
     ("AWS_ACCESS_KEY", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
@@ -563,7 +574,7 @@ def validate_skill(
                     gate="rule_7",
                 )
 
-    # Gate 1-4 text scans on SKILL.md (inapp mode)
+    # Gate 1-5 text scans on SKILL.md (inapp mode): external API, downloads, login, web, interactive HTML, live coding
     if resolved_target == "inapp" and not is_meta_creator:
         for lineno, line in enumerate(skill_text.splitlines(), 1):
             if NEGATION_RE.search(line):
@@ -614,6 +625,30 @@ def validate_skill(
                         "SKILL.md",
                         lineno,
                         gate="rule_4",
+                    )
+                    break
+            for pat in INTERACTIVE_HTML_DELIVER_PATTERNS:
+                if pat.search(line):
+                    add(
+                        "ERROR",
+                        "AUDIT_RULE_5",
+                        "INAPP_NO_INTERACTIVE_HTML",
+                        "Current in-app version does not render/deliver interactive HTML pages. Deliver PNG/JPG images or MP4 videos only.",
+                        "SKILL.md",
+                        lineno,
+                        gate="rule_5",
+                    )
+                    break
+            for pat in LIVE_CODING_PATTERNS:
+                if pat.search(line):
+                    add(
+                        "ERROR",
+                        "AUDIT_RULE_5",
+                        "INAPP_NO_LIVE_CODING",
+                        "Current in-app agent cannot write or edit code live; pre-build fixed scripts inside scripts/ and invoke them by command.",
+                        "SKILL.md",
+                        lineno,
+                        gate="rule_5",
                     )
                     break
 
